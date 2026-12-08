@@ -126,7 +126,8 @@ public class WhatsAppMessageHandler {
         whatsAppService.marcarComoLeido(mensaje.id());
 
         // 5. Respuestas fijas (saludo / menú / opción numérica).
-        Optional<Respuesta> fija = respuestaFija(texto);
+        // 5. Respuestas fijas (saludo / menú / opción numérica).
+        Optional<Respuesta> fija = respuestaFija(texto, conversacion); // <-- Pasar la conversación
         if (fija.isPresent()) {
             responder(conversacion, telefono, fija.get().texto(), fija.get().generadoPorIa());
             return;
@@ -145,7 +146,7 @@ public class WhatsAppMessageHandler {
         responder(conversacion, telefono, respuestaIA, true);
     }
 
-    private Optional<Respuesta> respuestaFija(String texto) {
+    private Optional<Respuesta> respuestaFija(String texto, Conversacion conversacion) {
         String normalizado = texto.toLowerCase(Locale.ROOT).trim();
 
         if (SALUDOS.contains(normalizado)) {
@@ -157,11 +158,13 @@ public class WhatsAppMessageHandler {
             if (opcion == null) {
                 return Optional.of(Respuesta.fija(knowledgeService.mensajeBienvenida()));
             }
+            
             if ("4".equals(normalizado)) {
-                // Opción "Hablar con un abogado": solo aviso, sin silenciar el bot.
-                return Optional.of(Respuesta.fija(
-                        PASO_A_ABOGADO.formatted(knowledgeService.horario())));
+                // Pasamos la intención a la IA usando la conversación para mantener el hilo
+                String respuesta = legalAIService.responder(conversacion, "Quiero agendar una cita por Zoom para una diligencia.");
+                return Optional.of(Respuesta.deIa(respuesta));
             }
+            
             // Las demás opciones se resuelven con la IA, usando el tema como prompt.
             String respuesta = legalAIService.responderPorTema(opcion);
             if (respuesta == null || respuesta.isBlank()

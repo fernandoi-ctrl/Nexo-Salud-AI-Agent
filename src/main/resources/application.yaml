@@ -22,11 +22,11 @@ spring:
     open-in-view: false
   ai:
     openai:
-      base-url: https://api.groq.com/openai/v1
-      api-key: ${GROQ_API_KEY}
+      base-url: http://localhost:11434/v1
+      api-key: ollama
       chat:
         options:
-          model: openai/gpt-oss-120b
+          model: llama3.1:latest # El modelo que descargaste
           temperature: 0.3
 
 whatsapp:
